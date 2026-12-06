@@ -3,8 +3,8 @@ import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'*/
-import {useState,useEffect,useRef} from 'react';
-
+import {useState,useEffect,useRef,memo} from 'react';
+import {BrowserRouter, Routes, Route, Link,useParams, Outlet} from "react-router-dom";
 function Welcome(){
   return(
     <p>Welcome</p>
@@ -379,7 +379,7 @@ function Q10(){
   const laabel="Country";
   return(
     <div>
-      <h2>Question</h2>
+      <h2>Question 10</h2>
       <DropDown list={countries} labeel={laabel}/>
       <Dropdown/>
       <hr></hr>
@@ -415,35 +415,33 @@ function Q11(){
     </div>
   );
 }  
-const validateField = (name, value) => {
-  const fieldErrors = [];
 
-  if (name === "name") {
-    if (!value.trim()) fieldErrors.push("Enter the name");
-    if (/\d/.test(value)) fieldErrors.push("Names cannot contain numbers");
-    if (/[^a-zA-Z0-9\s]/.test(value)) {
-      fieldErrors.push("Special characters are not allowed in names");
+function Q12(){
+    const [input,setInput]=useState("");
+    const handleChange=(event)=>{
+      setInput(event.target.value);
     }
-  } else if (name === "email") {
-    if (!value.trim()) fieldErrors.push("Email is required");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      fieldErrors.push("Enter a valid email address");
+    const handleSubmit=(event)=>{
+      event.preventDefault();
+      alert.log("The submission was successful\n");
+      setInput("");
     }
-  } else if (name === "password") {
-    if (value.length < 8) {
-      fieldErrors.push("Password must be at least 8 characters long");
-    }
-    if (!/[^a-zA-Z0-9]/.test(value)) {
-      fieldErrors.push("Password must contain a special character");
-    }
-    if (!/\d/.test(value)) {
-      fieldErrors.push("Password must contain at least a number");
-    }
-  }
+    return(
+      <div>
+        <h2>Question 12</h2>
+        <form onSubmit={handleSubmit}>
+          <fieldset>
+            <legend>Form</legend>
+            <label htmlFor="input">Input :</label>
+            <input type="text" value={input} onChange={handleChange} />
+          </fieldset>
+        </form>
+        <p>Entered value : {input}</p>
+      </div>
+    );
 
-  return fieldErrors;
-};
-function SignupForm() {
+}
+function Q13() {
   const [formData, setFormData] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState({ name: [], email: [], password: [] });
 
@@ -503,9 +501,9 @@ function SignupForm() {
 
   return (
     <div>
-      <h2>Question 12</h2>
-      <form method="POST" onSubmit={handleSubmit} noValidate>
-        <fieldset>
+      <h2>Question 13</h2>
+      <form method="POST" onSubmit={handleSubmit} noValidate >
+        <fieldset style={{padding:30}}>
           <legend>Sign up</legend>
 
           <label htmlFor="name">Name</label>
@@ -516,8 +514,8 @@ function SignupForm() {
             id="name"
             value={formData.name}
             onChange={handleChange}
-          />
-          {errors.name.length > 0 && <p>{errors.name.join(", ")}</p>}
+          /><br></br>
+          {errors.name.length > 0 && <p>{errors.name.map((error,idx)=>(<li key={idx}>{error}</li>))}</p>}
 
           <label htmlFor="email">Email</label>
           <input
@@ -527,8 +525,8 @@ function SignupForm() {
             id="email"
             value={formData.email}
             onChange={handleChange}
-          />
-          {errors.email.length > 0 && <p>{errors.email.join(", ")}</p>}
+          /><br></br>
+          {errors.email.length > 0 && <ul>{errors.email.map((error,idx)=>(<li key={idx}>{error}</li>))}</ul>}
 
           <label htmlFor="password">Password</label>
           <input
@@ -538,8 +536,8 @@ function SignupForm() {
             id="password"
             value={formData.password}
             onChange={handleChange}
-          />
-          {errors.password.length > 0 && <p>{errors.password.join(", ")}</p>}
+          /><br></br>
+          {errors.password.length > 0 && <p>{errors.password.map((error,idx)=>(<li key={idx}>{error}</li>))}</p>}
         </fieldset>
         <button type="submit">Sign up</button>
       </form>
@@ -550,47 +548,438 @@ function SignupForm() {
 // function Time(){
   
 // }
-function Q13(){
-  const[formData,setFormData]=useState({
-    name:"",
-    email:'',
-    age:"",
-  });
-  const[errors,setErrors]=useState({});
+const validateField = (name, value) => {
+  const fieldErrors = [];
+
+  if (name === "name") {
+    if (!value.trim()) fieldErrors.push("Enter the name");
+    if (/\d/.test(value)) fieldErrors.push("Names cannot contain numbers");
+    if (/[^a-zA-Z0-9\s]/.test(value)) {
+      fieldErrors.push("Special characters are not allowed in names");
+    }
+  } else if (name === "email") {
+    if (!value.trim()) fieldErrors.push("Email is required");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      fieldErrors.push("Enter a valid email address");
+    }
+  } else if (name === "password") {
+    if (value.length < 8) {
+      fieldErrors.push("Password must be at least 8 characters long");
+    }
+    if (!/[^a-zA-Z0-9]/.test(value)) {
+      fieldErrors.push("Password must contain a special character");
+    }
+    if (!/\d/.test(value)) {
+      fieldErrors.push("Password must contain at least a number");
+    }
+  }
+  else if(name==="address"){
+    if(value.trim()===""){
+      fieldErrors.push("Enter an address");
+    }
+    if(/[^0-9a-zA-Z\s]/.test(value)){
+      fieldErrors.push("Addresses cannot contain special characters");
+    }
+  }
+
+  return fieldErrors;
+};
+const INITIAL_FORM_DATA = {
+  name: "",
+  address: "",
+  paymentMode: "",
+};
+
+const INITIAL_ERRORS = {
+  name: [],
+  address: [],
+  paymentMode: [],
+};
+
+function Q14() {
+  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
+  const [errors, setErrors] = useState(INITIAL_ERRORS);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    const summary = Object.entries(formData)
+      .map(([key, value]) => `${key} : ${value}`)
+      .join("\n");
+
+    window.alert(summary);
+    setFormData(INITIAL_FORM_DATA);
+    setErrors(INITIAL_ERRORS);
+  };
+
+  const isNameValid = formData.name.length > 0 && errors.name.length === 0;
+  const isAddressValid =
+    isNameValid && formData.address.length > 0 && errors.address.length === 0;
+
+  return (
+    <>
+      <h2>Question 14</h2>
+      <form method="POST" onSubmit={handleSubmit}>
+        <fieldset>
+          <legend>Details</legend>
+
+          <div>
+            <label htmlFor="name">Name: </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              minLength={2}
+              placeholder="John Doe"
+              required
+              value={formData.name}
+              onChange={handleChange}
+            />
+          </div>
+
+          {isNameValid ? (
+            <div>
+              <label htmlFor="address">Address: </label>
+              <input
+                type="text"
+                id="address"
+                name="address"
+                placeholder="KG 232ST"
+                required
+                value={formData.address}
+                onChange={handleChange}
+              />
+            </div>
+          ) : (
+            <ul>
+              {errors.name.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          )}
+
+          {isAddressValid ? (
+            <fieldset>
+              <legend>Payment Mode</legend>
+
+              <label htmlFor="card">Card</label>
+              <input
+                type="radio"
+                name="paymentMode"
+                id="card"
+                value="card"
+                required
+                checked={formData.paymentMode === "card"}
+                onChange={handleChange}
+              />
+
+              <label htmlFor="momo">Mobile Money</label>
+              <input
+                type="radio"
+                name="paymentMode"
+                id="momo"
+                value="momo"
+                checked={formData.paymentMode === "momo"}
+                onChange={handleChange}
+              />
+
+              <label htmlFor="credit">Credit</label>
+              <input
+                type="radio"
+                name="paymentMode"
+                id="credit"
+                value="credit"
+                checked={formData.paymentMode === "credit"}
+                onChange={handleChange}
+              />
+            </fieldset>
+          ) : (
+            <ul>
+              {errors.address.map((error, idx) => (
+                <li key={idx}>{error}</li>
+              ))}
+            </ul>
+          )}
+        </fieldset>
+
+        <button type="submit">Submit</button>
+      </form>
+      <hr />
+    </>
+  );
+}
+function Q15(){
+  const options=["Games","Music","Politics","Technology","Cinema"];
+  const [selected,setSelected]=useState([]);
+
   const handleChange=(event)=>{
-    const{name,value}=event.target;
-    setFormData((prev)=>({...prev,[name]:value}));
-    setErrors((prev)=> ({...prev, [name]: validateField(name, value)}))
+    const{value,checked}=event.target;
+    if(checked){
+      setSelected((prev)=>[...prev,value]);
+    }
+    else{
+      setSelected((prev)=>prev.filter((choice)=>choice!==value));
+    }
+  }
+  const handleSelectAll=()=>{
+    setSelected(options);
+  }
+  const handleClearAll=()=>{
+    setSelected([]);
   }
   const handleSubmit=(event)=>{
     event.preventDefault();
-    alert("Form Submitted Successfully\n"+`Name :${formData.name }\n Age :${formData.age }\n Email :${formData.email }\n`);
-    console.log(`Name :${formData.name }\n Age :${formData.age }\n Email :${formData.email }\n`);
-    setFormData({name:"",email:"",age:""});
+    if (selected.length==0){
+      alert("No choices");
+    }
+    else if (selected.length==1){
+      alert("Your choice was "+selected[0]);
+    }
+    else{
+      let choices=selected.join(", ")
+      alert("Your choices were "+choices);
+    }
+    setSelected([]);
   }
-  return (
-    <>
-      <h2>Question 13</h2>
-      <form method="GET" onSubmit={handleSubmit}>
+  return(
+    <div>
+      <h2>Question 15</h2>
+      <form onSubmit={handleSubmit}>
         <fieldset>
-        <legend>Details</legend>
-        <label htmlFor="name">Name : </label> &nbsp;
-        <input id="name" name="name"type="text" minlength="2" placeholder="John Doe" required value={formData.name}  onChange={handleChange}></input><br></br><br></br>
-        {!errors.name?(
-          <><label htmlFor="email">Email </label>
-        <input type="email" id="email" name="email" placeholder="JohnDoe@gmail.com" required value={formData.email} onChange={handleChange} ></input><br></br><br></br></>
-        ):(
-        <ul>{errors.name.map((item,idx)=> (<p key={idx}>{item}</p>))}</ul>
-        )}
-        <label htmlFor="age">Age : </label> &nbsp;
-        <input type="number" id="age" name="age" min="0" placeholder="78" required value={formData.age} onChange={handleChange}></input><br></br><br></br>
+          <legend>Options</legend>
+          <ul>{options.map((option,idx)=>(<div key={idx}><label htmlFor={option}>{option}</label><input type="checkbox" name={option} value={option} checked={selected.includes(option)} onChange={handleChange}/></div>))}</ul>
         </fieldset>
-        <button type="submit">Submit</button>
+        <button type="submit">Submit</button> &nbsp;<button  type="button"onClick={handleSelectAll}>Select All</button> &nbsp;<button type="button"onClick={handleClearAll}>Clear All</button>
+        <fieldset>
+          <legend>Selected</legend>
+          {(<ul>{selected.map((choice,idx)=>(<li key={idx}>{choice}</li>))}</ul>)}
+        </fieldset>
       </form>
-      <br></br>
-      <br></br>
       <hr></hr>
-    </>
+    </div>
+  );
+}
+function Home(){
+  return <h1>Home</h1>;
+}
+function About(){
+  return <h1>About</h1>;
+}
+function Contact(){
+  return <h1>Contact</h1>;
+}
+function NotFound(){
+  return <h1>Not Found 404</h1>;
+}
+function Q16(){
+  return(
+    <BrowserRouter>
+      <h2>Question 16</h2>
+      <nav>
+        <Link to="/">Home</Link>|<Link to="/About">About</Link>|<Link to="/Contact">Contact</Link>
+      </nav>
+      <Routes>
+          <Route path="/" element={<Home/>}/>
+          <Route path="/About" element={<About/>}/>
+          <Route path="/Contact" element={<Contact/>}/>
+        </Routes>
+       <hr></hr> 
+    </BrowserRouter>
+  );
+}
+/*function ProductDetails(){
+  const{id}=useParams();
+  return(
+    <h2>Details for product #{id}</h2>
+  );
+}
+function Products(){
+  const products=[11,22,33,44,55,66,777];
+  return(
+    <div>
+      <h2>Products</h2>
+      <ul>{products.map((product)=>(<li key={product} ><Link to={"Products/"+product} >Product #{product}</Link></li>))}</ul>
+    </div>
+  );
+}
+function Q17(){
+  return(
+    <BrowserRouter>
+      <h2>Question 17</h2>
+      <nav>
+        <Link to="/">Home</Link>{" "}|{" "}<Link to="/About">About</Link>{" "}|{" "}<Link to="Contact">Contact</Link>{" "}|{" "}<Link to="/Products">Products</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<Home/>}/>
+        <Route path="/About" element={<About/>}/>
+        <Route path="/Contact" element={<Contact/>}/>
+        <Route path="/Products" element={<Products/>}/>
+        <Route path="/Products/:id" element={<ProductDetails/>}/>
+      </Routes> 
+    </BrowserRouter>
+  );
+}*/
+function ProductDetails() {
+  const { id } = useParams();
+  return <h2>Details for product #{id}</h2>;
+}
+
+function Products() {
+  const products=[22,33,44,55,66,77,88,99,11];
+  return (
+    <ul>
+      {products.map((product) => (
+        <li key={product}>
+          <Link to={`/Products/${product}`}>Product #{product}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Q17() {
+  return (
+    <BrowserRouter>
+      <h2>Question 17</h2>
+      <nav>
+        <Link to="/">Home</Link> |{" "}
+        <Link to="/About">About</Link> |{" "}
+        <Link to="/Contact">Contact</Link> |{" "}
+        <Link to="/Products">Products</Link>
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/About" element={<About />} />
+        <Route path="/Contact" element={<Contact />} />
+        <Route path="/Products" element={<Products />} />
+        <Route path="/Products/:id" element={<ProductDetails />} />
+        <Route path="*" element={<NotFound/>}/>
+      </Routes>
+      
+    </BrowserRouter>
+  );
+}
+function Q18() {
+  return (
+    <BrowserRouter>
+      <h2>Question 18</h2>
+      <nav>
+        <Link to="/">Home</Link> |{" "}
+        <Link to="/About">About</Link> |{" "}
+        <Link to="/Contact">Contact</Link> |{" "}
+        <Link to="/Products">Products</Link>
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/About" element={<About />} />
+        <Route path="/Contact" element={<Contact />} />
+        <Route path="/Products" element={<Products />} />
+        <Route path="/Products/:id" element={<ProductDetails />} />
+        <Route path="*" element={<NotFound/>}/>
+      </Routes>
+      
+    </BrowserRouter>
+  );
+}
+function Q19() {
+  return (
+    <BrowserRouter>
+      <h2>Question 19</h2>
+      <nav>
+        <Link to="/">Home</Link> |{" "}
+        <Link to="/About">About</Link> |{" "}
+        <Link to="/Contact">Contact</Link> |{" "}
+        <Link to="/Products">Products</Link>|{" "}
+        <Link to="/dashboard">Dashboard</Link>{" "}
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/About" element={<About />} />
+        <Route path="/Contact" element={<Contact />} />
+        <Route path="/Products" element={<Products />} />
+        <Route path="/Products/:id" element={<ProductDetails />} />
+        <Route path="*" element={<NotFound/>}/>
+      </Routes>
+      
+    </BrowserRouter>
+  );
+}
+const posts = ["d22", "c33", "v44", "h55", "u66", "o77", "o88", "p99"];
+
+function Post() {
+  const { postId } = useParams();
+  return (
+    <div>
+      <h3>Post ID {postId}</h3>
+      <p>Post Text</p>
+    </div>
+  );
+}
+
+function IndividualBlogs() {
+  return (
+    <div>
+      <h2>Individual Blogs</h2>
+      <nav>
+        {posts.map((post, index) => (
+          <span key={post}>
+            <Link to={post}>Blog {post}</Link>
+            {index < posts.length - 1 && " | "}
+          </span>
+        ))}
+      </nav>
+      <Outlet />
+    </div>
+  );
+}
+
+function MainBlog() {
+  return <h1>Main Blog</h1>;
+}
+
+function Q20() {
+  return (
+    <div>
+      <h2>Question 20</h2>
+      <BrowserRouter>
+        <nav>
+          <Link to="/mainBlog">Main</Link> |{" "}
+          <Link to="/individualBlogs">Individual</Link>
+        </nav>
+
+        <Routes>
+          <Route path="/mainBlog" element={<MainBlog />} />
+          <Route path="/individualBlogs" element={<IndividualBlogs />}>
+            <Route path=":postId" element={<Post />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+      <hr></hr>
+    </div>
+  );
+}
+const StaticBadge = memo(function StaticBadge({ label }) {
+  alert("StaticBadge rendered");
+  return <p>{label}</p>;
+})
+
+function Parent() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <button onClick={() => setCount((c) => c + 1)}>Count: {count}</button>
+      <StaticBadge label="I stay the same" />
+    </div>
   );
 }
 function App() {
@@ -607,8 +996,16 @@ function App() {
       <Q9/>
       <Q10/>
       <Q11/>
-      <SignupForm/>
+      <Q12/>
       <Q13/>
+      <Q14/>
+      <Q15/>
+      <Q16/>
+      <Q17/>
+      <Q18/>
+      <Q19/>
+      <Q20/>
+      <Parent/>
     </div>
   );
 }
