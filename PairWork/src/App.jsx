@@ -18,13 +18,13 @@ function Welcome() {
 }
 
 function CurrentDate() {
-  const [time, setTime] = useState(new Date()); // state holding the current date
+  const [time, setTime] = useState(new Date());
 
   useEffect(() => {
     const timer = setInterval(() => {
       setTime(new Date());
-    }, 1000); // refresh every 1000ms
-    return () => clearInterval(timer); // clear on unmount
+    }, 1000);
+    return () => clearInterval(timer);
   }, []);
 
   return <p className="mono">Today's date is {time.toLocaleString()}</p>;
@@ -41,7 +41,7 @@ function Q1() {
 }
 
 /* =========================================================================
-   Q2 — Parent + child components: hobby list
+   Q2 — Parent + child components: hobby list (case-insensitive duplicates)
    ========================================================================= */
 
 function ListHobbies({ hobbies }) {
@@ -59,12 +59,19 @@ function Hobbies() {
   const [hobby, setHobby] = useState("");
 
   const handleClick = () => {
-    if (hobby.trim() === "") return;
-    if (hobbies.includes(hobby)) {
-      alert("hobby is already in the list");
+    const trimmed = hobby.trim();
+    if (trimmed === "") return;
+
+    // Duplicate check ignores case so "Reading" and "reading" collide.
+    const isDuplicate = hobbies.some(
+      (h) => h.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (isDuplicate) {
+      alert("That hobby is already in the list");
       return;
     }
-    setHobbies((prevHobbies) => [...prevHobbies, hobby]);
+
+    setHobbies((prevHobbies) => [...prevHobbies, trimmed]);
     setHobby("");
   };
 
@@ -112,11 +119,9 @@ function Button({ text = "", rgb = [0, 0, 0] }) {
 
 function Q3() {
   const [text, setText] = useState("");
-  // rgb values can be "" while the user is editing a field
   const [rgb, setRgb] = useState([0, 0, 0]);
 
   const updateRgb = (idx, newVal) => {
-    // Allow the field to be empty while the user is typing
     if (newVal === "") {
       setRgb((prev) => prev.map((c, i) => (i === idx ? "" : c)));
       return;
@@ -129,7 +134,6 @@ function Q3() {
     setRgb((prev) => prev.map((c, i) => (i === idx ? num : c)));
   };
 
-  // Empty fields count as 0 for the preview button
   const numericRgb = rgb.map((v) => (v === "" ? 0 : v));
 
   return (
@@ -444,23 +448,8 @@ function Q9() {
 }
 
 /* =========================================================================
-   Q10 — Dropdown menu that shows / hides options on click
+   Q10 — Custom dropdown that shows / hides options on click
    ========================================================================= */
-
-function DropDown({ list, labeel }) {
-  return (
-    <div className="field">
-      <label htmlFor={labeel}>{labeel}</label>
-      <select name={labeel} id={labeel}>
-        {list.map((item, idx) => (
-          <option value={item} key={idx}>
-            {item}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
 
 function Dropdown({
   options = ["Profile", "Settings", "Billing", "Log out"],
@@ -528,30 +517,33 @@ function Dropdown({
 }
 
 function Q10() {
-  const countries = ["", "Rwanda", "Yemen", "Pakistan", "Sudan"];
-  const laabel = "Country";
+  const countries = ["Rwanda", "Yemen", "Pakistan", "Sudan"];
+  const [selected, setSelected] = useState(null);
 
   return (
     <div>
       <h2>Question 10</h2>
-      <DropDown list={countries} labeel={laabel} />
-      <div className="preview">
-        <Dropdown />
-      </div>
+      <Dropdown
+        options={countries}
+        placeholder="Select a country"
+        onSelect={setSelected}
+      />
+      <p className="readout">Selected: {selected ?? "—"}</p>
     </div>
   );
 }
 
 /* =========================================================================
-   Q11 — Simple login form
+   Q11 — Simple login form (with Show password toggle)
    ========================================================================= */
 
 function Q11() {
   const [formData, setFormData] = useState({ username: "", passWord: "" });
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    alert("Form submitted successfully");
+    alert("Login successful");
     setFormData({ username: "", passWord: "" });
   };
 
@@ -582,12 +574,21 @@ function Q11() {
           <label htmlFor="passWord">Password</label>
           <input
             id="passWord"
-            type="password"
+            type={showPassword ? "text" : "password"}
             name="passWord"
             required
             value={formData.passWord}
             onChange={handleChange}
           />
+          <div className="show-password">
+            <input
+              type="checkbox"
+              id="q11-show-password"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+            />
+            <label htmlFor="q11-show-password">Show password</label>
+          </div>
         </fieldset>
 
         <button type="submit">Login</button>
@@ -725,8 +726,6 @@ const validateField = (name, value) => {
   return fieldErrors;
 };
 
-// Re-runs validateField over every key of the form object at once,
-// used on submit so we never trust stale onChange errors.
 const validateAll = (formData) => {
   const newErrors = {};
   Object.keys(formData).forEach((key) => {
@@ -735,8 +734,6 @@ const validateAll = (formData) => {
   return newErrors;
 };
 
-// Small presentational helper — replaces the repeated
-// {errors.x.length > 0 && <ul>...</ul>} block in each form.
 function Errors({ list }) {
   if (!list || list.length === 0) return null;
   return (
@@ -749,12 +746,13 @@ function Errors({ list }) {
 }
 
 /* =========================================================================
-   Q13 — Sign-up form with email / password validation
+   Q13 — Sign-up form with email / password validation (Show password)
    ========================================================================= */
 
 function Q13() {
   const [formData, setFormData] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState({ name: [], email: [], password: [] });
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -765,13 +763,12 @@ function Q13() {
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    // Validate all fields on submit in case the user never typed in one
     const newErrors = validateAll(formData);
     setErrors(newErrors);
 
     const hasErrors = Object.values(newErrors).some((arr) => arr.length > 0);
     if (!hasErrors) {
-      alert("Form submitted successfully");
+      alert("Successful SignUp");
       setErrors({ name: [], email: [], password: [] });
       setFormData({ name: "", email: "", password: "" });
     }
@@ -810,12 +807,21 @@ function Q13() {
           <label htmlFor="q13-password">Password</label>
           <input
             id="q13-password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             name="password"
             required
             value={formData.password}
             onChange={handleChange}
           />
+          <div className="show-password">
+            <input
+              type="checkbox"
+              id="q13-show-password"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+            />
+            <label htmlFor="q13-show-password">Show password</label>
+          </div>
           <Errors list={errors.password} />
         </fieldset>
 
@@ -1252,8 +1258,6 @@ function Q21() {
    Q22 — Memoized list stays static as the counter changes
    ========================================================================= */
 
-// Defined outside the component so the reference never changes,
-// otherwise memo() would see a "new" prop on every render.
 const LIST_ITEMS = ["Games", "Music", "Politics", "Technology", "Cinema"];
 
 const ListItems = memo(function ListItems({ items }) {
@@ -1283,7 +1287,6 @@ function Q22() {
    Q23 — Heavy calculation memoized
    ========================================================================= */
 
-/** Sum of i^2 from 0 to n */
 function heavySum(n) {
   let total = 0;
   for (let i = 1; i <= n; i++) {
@@ -1313,27 +1316,64 @@ function Q23() {
 }
 
 /* =========================================================================
-   Q24 — Todo list with a memoized child
+   Q24 — Todo list with checkboxes and remove buttons
    ========================================================================= */
 
 const TodoList = memo(function TodoList() {
   const [tasks, setTasks] = useState([]);
   const inputRef = useRef();
+  const nextId = useRef(1);
 
   console.log("TodoList rendered");
 
   const handleAddTask = () => {
-    const input = inputRef.current.value;
-    if (!input.trim()) return;
-    setTasks((prev) => [...prev, input.trim()]);
+    const text = inputRef.current.value;
+    if (!text.trim()) return;
+    setTasks((prev) => [
+      ...prev,
+      { id: nextId.current++, text: text.trim(), done: false },
+    ]);
+    inputRef.current.value = "";
+  };
+
+  const toggleTask = (id) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t))
+    );
+  };
+
+  const removeTask = (id) => {
+    setTasks((prev) => prev.filter((t) => t.id !== id));
   };
 
   return (
     <div>
       {tasks.length === 0 && <p className="hint">No Tasks, add them to start</p>}
-      {tasks.map((task, index) => (
-        <p key={index}>{task}</p>
+
+      {tasks.map((task) => (
+        <div className="todo-item" key={task.id}>
+          <input
+            type="checkbox"
+            id={`q24-task-${task.id}`}
+            checked={task.done}
+            onChange={() => toggleTask(task.id)}
+          />
+          <label
+            htmlFor={`q24-task-${task.id}`}
+            className={task.done ? "done" : ""}
+          >
+            {task.text}
+          </label>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => removeTask(task.id)}
+          >
+            Remove
+          </button>
+        </div>
       ))}
+
       <div className="inline-row">
         <input type="text" ref={inputRef} placeholder="Enter new task" />
         <button onClick={handleAddTask}>Add new Task</button>
@@ -1895,20 +1935,20 @@ function Q30() {
 function App() {
   return (
     <div className="page">
-    <header className="page-header">
-      <span className="eyebrow">Interactive Web Development</span>
-      <h1>React Practical</h1>
+      <header className="page-header">
+        <span className="eyebrow">Interactive Web Development</span>
+        <h1>React Practical</h1>
 
-      <p className="team">
-        <span className="team-label">Team</span>
-        ISHIMWE GANZA Caleb &amp; IRERA Betsaleel
-      </p>
+        <p className="team">
+          <span className="team-label">Team</span>
+          ISHIMWE GANZA Caleb &amp; IRERA Betsaleel
+        </p>
 
-      <p className="lede">
-        Thirty exercises on components, events, forms, routing, memoization,
-        and registration forms.
-      </p>
-    </header>
+        <p className="lede">
+          Thirty exercises on components, events, forms, routing, memoization,
+          and registration forms.
+        </p>
+      </header>
 
       <main>
         <section className="card"><Q1 /></section>

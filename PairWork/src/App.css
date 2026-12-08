@@ -1,6 +1,5 @@
 /* =========================================================
    App.css — plain CSS version of the design tokens
-   Values copied from the theme (no Tailwind, no @apply)
    ========================================================= */
 
 :root {
@@ -16,8 +15,8 @@
   --border:            oklch(0.9205 0.0086 225.0878);
   --ring:              oklch(0.6726 0.2904 341.4084);
 
-  --font-sans: Google Sans, ui-sans-serif, system-ui, sans-serif;
-  --font-mono: Fira Code, ui-monospace, monospace;
+  --font-sans: "Google Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, monospace;
 
   --radius: 0.5rem;
   --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.06), 0 1px 3px hsl(0 0% 0% / 0.08);
@@ -57,28 +56,6 @@ h3 { font-size: 1rem;   font-weight: 600; }
 
 p { margin: 0 0 0.75rem; }
 
-.team {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 0 0 0.75rem;
-  font-size: 0.95rem;
-  color: var(--foreground);
-}
-
-.team-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-  padding: 0.15rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--muted);
-}
-
 ul { padding-left: 1.25rem; margin: 0.5rem 0; }
 
 hr,
@@ -111,11 +88,34 @@ hr,
 
 .eyebrow {
   display: inline-block;
-  font-size: 1rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--primary);
   margin-bottom: 0.5rem;
+}
+
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--foreground);
+}
+
+.team-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--muted);
 }
 
 .lede {
@@ -124,7 +124,7 @@ hr,
   max-width: 55ch;
 }
 
-/* ---------- cards (one per question) ---------- */
+/* ---------- cards ---------- */
 
 .card {
   background: var(--card);
@@ -152,13 +152,8 @@ label {
   color: var(--foreground);
 }
 
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-input[type="tel"],
-input[type="date"],
-input:not([type]),        /* ← inputs with no type attribute */
+/* One rule covers every input type */
+input,
 select,
 textarea {
   width: 100%;
@@ -172,14 +167,22 @@ textarea {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+textarea {
+  resize: vertical;
+  min-height: 80px;
+  font-family: inherit;
+}
+
 input:focus,
-select:focus {
+select:focus,
+textarea:focus {
   outline: none;
   border-color: var(--ring);
   box-shadow: 0 0 0 3px oklch(0.6726 0.2904 341.4084 / 0.25);
 }
 
-input::placeholder { color: var(--muted-foreground); }
+input::placeholder,
+textarea::placeholder { color: var(--muted-foreground); }
 
 input[type="checkbox"],
 input[type="radio"] {
@@ -221,13 +224,24 @@ button {
 }
 
 button:hover  { opacity: 0.9; }
-button:active { transform: scale(0.97); }
+button:active { transform: translateY(1px); }
 button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-/* ---------- small layout helpers ---------- */
+/* Secondary / subtle button — used for Remove in Q24 */
+.btn-secondary {
+  background: transparent;
+  color: var(--destructive);
+  border-color: var(--border);
+  padding: 0.25rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.btn-secondary:hover { background: var(--muted); }
+
+/* ---------- layout helpers ---------- */
 
 .inline-row {
   display: flex;
@@ -261,6 +275,21 @@ button:focus-visible {
 
 .option-row label { margin: 0; font-weight: 400; }
 
+/* Show password toggle — used in Q11 and Q13 */
+.show-password {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.show-password label {
+  margin: 0;
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+}
+
 /* ---------- errors ---------- */
 
 .errors {
@@ -282,7 +311,6 @@ button:focus-visible {
   transition: background-color 0.25s ease;
 }
 
-/* profile card */
 .profile-card {
   width: 200px;
   border: 1px solid var(--border);
@@ -316,8 +344,6 @@ button:focus-visible {
 }
 
 /* ---------- Q10 dropdown ---------- */
-
-.field { margin-bottom: 0.75rem; }
 
 .dropdown {
   position: relative;
@@ -395,6 +421,27 @@ button:focus-visible {
 }
 
 .page-title { color: var(--foreground); }
+
+/* ---------- Q24 todo items ---------- */
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+}
+
+.todo-item label {
+  margin: 0;
+  flex: 1 1 auto;
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+.todo-item label.done {
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+}
 
 /* ---------- misc ---------- */
 
